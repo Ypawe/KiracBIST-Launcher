@@ -1,0 +1,107 @@
+{
+  "name": "kiracbist-launcher",
+  "version": "1.0.0",
+  "description": "KıraçBIST | SMP Resmi Oyun Başlatıcısı (Fabric 26.4.1)",
+  "main": "src/main/main.js",
+  "homepage": "https://github.com/Ypawe/KiracBIST-Launcher",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ypawe/KiracBIST-Launcher.git"
+  },
+  "author": "KiracBIST SMP <admin@kiracbist.local>",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux",
+    "build:all": "electron-builder --mac --win --linux"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.kiracbist.launcher",
+    "productName": "KiracBIST Launcher",
+    "artifactName": "KiracBIST-Launcher-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/mods",
+        "to": "mods",
+        "filter": [
+          "**/*.jar"
+        ]
+      },
+      {
+        "from": "resources/tools",
+        "to": "tools",
+        "filter": [
+          "**/*.jar"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.games",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "KiracBIST-Launcher-${version}-win-x64-Setup.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "KiracBIST Launcher"
+    },
+    "portable": {
+      "artifactName": "KiracBIST-Launcher-${version}-win-x64-Portable.${ext}"
+    },
+    "linux": {
+      "category": "Game",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}

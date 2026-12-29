@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KıraçBIST Launcher</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal Left Sidebar -->
+    <aside class="sidebar">
+      <div class="account-box" id="accountSwitcherBtn" title="Hesap değiştir veya ekle">
+        <canvas id="sidebarAvatar" class="avatar-canvas" width="40" height="40"></canvas>
+        <div class="account-meta">
+          <div class="account-name" id="sidebarUsername">Hesap Ekle</div>
+          <div class="account-badge" id="sidebarAccountType">Giriş Yap</div>
+        </div>
+        <svg class="px-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+          <path fill="currentColor" d="M2 4h8v2H8v2H4V6H2z"/>
+        </svg>
+      </div>
+
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="play">
+          <img src="logo.png" alt="" class="nav-logo-img" />
+          <span class="nav-title">Oyna</span>
+        </button>
+
+        <button class="nav-item" data-view="skins">
+          <svg class="nav-svg" viewBox="0 0 16 16" width="22" height="22" aria-hidden="true">
+            <path fill="#d6d0cc" d="M4 2h8v4h-1v1h3v4h-2v3H4v-3H2V7h3V6H4V2zm2 2v2h4V4H6z"/>
+          </svg>
+          <span class="nav-title">Skinler</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="brand-mark">KıraçBIST Launcher</span>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- VIEW: PLAY -->
+      <section class="view active" id="view-play">
+        <div class="play-stage">
+          <video class="hero-bg-video" id="heroBgVideo" src="bg.mp4" autoplay loop muted playsinline></video>
+          <div class="hero-block">
+            <img src="logo.png" alt="KıraçBIST | SMP" class="hero-logo" />
+            <h1 class="hero-title">KıraçBIST <span class="sep">|</span> SMP</h1>
+          </div>
+        </div>
+
+        <div class="progress-wrap hidden" id="progressWrap">
+          <div class="progress-meta">
+            <span id="progressText">Hazırlanıyor...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <footer class="play-bar">
+          <button class="play-btn" id="playBtn">
+            <span id="playBtnText">OYNA</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- VIEW: SKINS -->
+      <section class="view" id="view-skins">
+        <header class="view-header">
+          <span class="view-title">SKİNLER</span>
+          <button class="btn-secondary" id="openElySkinsBtn">Ely.by Skin Paneli</button>
+        </header>
+
+        <div class="skins-layout">
+          <div class="skin-preview-panel">
+            <div class="skin-stage">
+              <canvas id="skinPreviewCanvas" width="224" height="304"></canvas>
+            </div>
+            <div class="skin-preview-bar">
+              <button class="btn-secondary btn-sm" id="flipSkinBtn">Çevir</button>
+              <span class="meta-tag" id="skinResBadge">64×64</span>
+            </div>
+          </div>
+
+          <div class="skin-editor-panel">
+            <div class="panel-box">
+              <h3>Skin Yükle</h3>
+              <p class="muted">64×64 standart veya 128×128 / 256×256 / 512×512 / 1024×1024 HD PNG desteklenir.</p>
+
+              <div class="form-row">
+                <button class="btn-secondary" id="pickSkinFileBtn">Cihazdan PNG Seç</button>
+                <span class="file-label" id="pickedSkinLabel">Dosya seçilmedi</span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label>Skin Adı</label>
+                  <input type="text" id="skinNameInput" placeholder="Skin adı" />
+                </div>
+                <div class="field">
+                  <label>Kol Tipi</label>
+                  <select id="skinModelSelect">
+                    <option value="classic">Klasik (4px)</option>
+                    <option value="slim">İnce Kol (3px Slim)</option>
+                  </select>
+                </div>
+              </div>
+
+              <button class="btn-primary" id="saveApplySkinBtn" disabled>Kaydet ve Uygula</button>
+            </div>
+
+            <div class="panel-box">
+              <h3>Kayıtlı Skinler</h3>
+              <div id="savedSkinsGrid" class="saved-skins-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ACCOUNT MODAL -->
+  <div class="modal-backdrop hidden" id="accountModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Hesaplar</h2>
+        <button class="modal-close" id="closeAccountModal">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="savedAccountsSection" class="saved-accounts"></div>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-auth="microsoft">Microsoft</button>
+          <button class="auth-tab" data-auth="elyby">Ely.by</button>
+          <button class="auth-tab" data-auth="offline">Yerel</button>
+        </div>
+
+        <div class="auth-panel active" id="auth-microsoft">
+          <p class="muted">Orijinal Microsoft hesabınla giriş yap.</p>
+          <button class="btn-ms" id="msLoginBtn">Microsoft ile Giriş Yap</button>
+        </div>
+
+        <div class="auth-panel" id="auth-elyby">
+          <div class="field">
+            <label>Ely.by E-posta veya Kullanıcı Adı</label>
+            <input type="text" id="elyUserInput" placeholder="kullanici@ornek.com" />
+          </div>
+          <div class="field">
+            <label>Şifre</label>
+            <input type="password" id="elyPassInput" placeholder="Şifre" />
+          </div>
+          <div class="field hidden" id="elyTotpWrap">
+            <label>2FA Kodu</label>
+            <input type="text" id="elyTotpInput" placeholder="6 haneli kod" />
+          </div>
+          <button class="btn-primary" id="elyLoginBtn">Ely.by ile Giriş Yap</button>
+        </div>
+
+        <div class="auth-panel" id="auth-offline">
+          <div class="field">
+            <label>Oyuncu Adı</label>
+            <input type="text" id="offlineUserInput" placeholder="OyuncuAdi" maxlength="16" />
+          </div>
+          <button class="btn-primary" id="offlineAddBtn">Yerel Hesap Ekle</button>
+        </div>
+
+        <div class="modal-error hidden" id="authErrorBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
