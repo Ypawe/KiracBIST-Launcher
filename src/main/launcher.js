@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { spawn, execFileSync, execFile } = require('child_process');
+const { spawn, spawnSync, execFileSync, execFile } = require('child_process');
 const { app } = require('electron');
 const { startLocalSkinServer, registerLocalAccountSkin } = require('./skinServer');
 const { refreshMicrosoftAccount, refreshElyByAccount } = require('./auth');
@@ -118,15 +118,15 @@ async function runPool(items, concurrency, worker) {
 
 function detectJavaMajorVersion(javaBin) {
   try {
-    const out = execFileSync(javaBin, ['-version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-    const text = String(out || '');
+    const res = spawnSync(javaBin, ['-version'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true
+    });
+    const text = `${res.stdout || ''}\n${res.stderr || ''}`;
     const m = text.match(/version\s+"(\d+)(?:\.(\d+))?/);
     if (m) return parseInt(m[1], 10);
-  } catch (e) {
-    const combined = `${e.stdout || ''}\n${e.stderr || ''}`;
-    const m = combined.match(/version\s+"(\d+)(?:\.(\d+))?/);
-    if (m) return parseInt(m[1], 10);
-  }
+  } catch {}
   return 0;
 }
 
@@ -216,6 +216,9 @@ async function ensureJava25(gameDir, customJavaPath, emitProgress) {
   }
   if (process.platform !== 'win32') {
     try { fs.chmodSync(extracted, 0o755); } catch {}
+    if (process.platform === 'darwin') {
+      try { spawnSync('xattr', ['-dr', 'com.apple.quarantine', runtimeDir], { stdio: 'ignore' }); } catch {}
+    }
   }
   return extracted;
 }
@@ -421,7 +424,7 @@ async function launchGame(emitProgress, emitLog, emitStatus) {
     `-XX:+UseG1GC`,
     `-Djava.library.path=${nativesDir}`,
     `-Dminecraft.launcher.brand=KiracBIST-Launcher`,
-    `-Dminecraft.launcher.version=1.0.0`
+    `-Dminecraft.launcher.version=${app.getVersion()}`
   ];
 
   if (process.platform === 'darwin') {
