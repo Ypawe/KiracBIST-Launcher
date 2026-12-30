@@ -36,7 +36,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        <span class="brand-mark">KıraçBIST Launcher</span>
+        <span class="brand-mark" id="brandVersion">KıraçBIST Launcher</span>
       </div>
     </aside>
 
@@ -49,6 +49,10 @@
           <div class="hero-block">
             <img src="logo.png" alt="KıraçBIST | SMP" class="hero-logo" />
             <h1 class="hero-title">KıraçBIST <span class="sep">|</span> SMP</h1>
+            <button class="server-status-box" id="serverStatusBox" title="Durumu yenile">
+              <span class="status-sq checking" id="serverStatusDot"></span>
+              <span class="status-label" id="serverStatusText">SUNUCU KONTROL EDİLİYOR...</span>
+            </button>
           </div>
         </div>
 
@@ -65,6 +69,12 @@
         <footer class="play-bar">
           <button class="play-btn" id="playBtn">
             <span id="playBtnText">OYNA</span>
+          </button>
+          <button class="map-btn" id="openMapBtn" title="Canlı 3D Haritayı Tarayıcıda Aç (BlueMap)">
+            <svg class="map-btn-icon" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+              <path fill="currentColor" d="M1 3l4-1 6 2 4-1v10l-4 1-6-2-4 1V3zm4 1v8l5 1.6V5.6L5 4zm-2 .5v7.6l1-.25V4.25l-1 .25zm9 1.1v7.6l2-.5V5.1l-2 .5z"/>
+            </svg>
+            <span>3D HARİTA</span>
           </button>
         </footer>
       </section>

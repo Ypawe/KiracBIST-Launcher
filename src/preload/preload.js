@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('kiracApi', {
   getState: () => ipcRenderer.invoke('app:getState'),
+  getServerStatus: () => ipcRenderer.invoke('server:getStatus'),
   loginMicrosoft: () => ipcRenderer.invoke('auth:loginMicrosoft'),
   loginElyBy: (payload) => ipcRenderer.invoke('auth:loginElyBy', payload),
   addOffline: (payload) => ipcRenderer.invoke('auth:addOffline', payload),

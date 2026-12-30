@@ -6,6 +6,7 @@ const auth = require('./auth');
 const launcher = require('./launcher');
 const { stopLocalSkinServer } = require('./skinServer');
 const { checkAndAutoUpdate } = require('./updater');
+const { pingServer } = require('./serverStatus');
 
 let mainWindow = null;
 
@@ -85,8 +86,13 @@ ipcMain.handle('app:getState', () => {
   const state = store.getState();
   return {
     ...state,
-    platform: process.platform
+    platform: process.platform,
+    version: app.getVersion()
   };
+});
+
+ipcMain.handle('server:getStatus', async () => {
+  return pingServer();
 });
 
 ipcMain.handle('auth:loginMicrosoft', async () => {

@@ -2,6 +2,9 @@ let appState = null;
 let pickedSkin = null;
 let skinFlipBack = false;
 let gameRunning = false;
+let serverPollTimer = null;
+
+const MAP_URL = 'https://KiracBIST.exaroton.me';
 
 const $ = (id) => document.getElementById(id);
 
@@ -472,6 +475,51 @@ $('openElySkinsBtn').addEventListener('click', () => {
   window.kiracApi.openExternal('https://ely.by/skins');
 });
 
+$('openMapBtn').addEventListener('click', () => {
+  window.kiracApi.openExternal(MAP_URL);
+});
+
+async function refreshServerStatus(showChecking = false) {
+  const dot = $('serverStatusDot');
+  const txt = $('serverStatusText');
+  if (!dot || !txt) return;
+  if (showChecking) {
+    dot.className = 'status-sq checking';
+    txt.textContent = 'SUNUCU KONTROL EDİLİYOR...';
+  }
+  try {
+    const res = await window.kiracApi.getServerStatus();
+    if (res && res.online) {
+      dot.className = 'status-sq online';
+      txt.textContent = `ÇEVRİMİÇİ · ${res.playersOnline} / ${res.playersMax} OYUNCU`;
+    } else if (res && res.state === 'sleeping') {
+      dot.className = 'status-sq sleeping';
+      txt.textContent = 'UYKU MODUNDA · GİRİNCE AÇILIR';
+    } else if (res && res.state === 'starting') {
+      dot.className = 'status-sq checking';
+      txt.textContent = 'SUNUCU BAŞLATILIYOR...';
+    } else {
+      dot.className = 'status-sq offline';
+      txt.textContent = 'SUNUCU KAPALI';
+    }
+  } catch {
+    dot.className = 'status-sq offline';
+    txt.textContent = 'SUNUCU KAPALI';
+  }
+}
+
+$('serverStatusBox').addEventListener('click', () => {
+  refreshServerStatus(true);
+});
+
+function startServerPolling() {
+  clearInterval(serverPollTimer);
+  refreshServerStatus(true);
+  serverPollTimer = setInterval(() => {
+    if (!gameRunning) refreshServerStatus(false);
+  }, 20000);
+}
+
 // Play Button
 $('playBtn').addEventListener('click', async () => {
   if (gameRunning) {
@@ -521,6 +569,7 @@ window.kiracApi.onStatus((status) => {
     $('playBtnText').textContent = 'OYNA';
     $('progressWrap').classList.add('hidden');
     if (bgVid) bgVid.play().catch(() => {});
+    refreshServerStatus(false);
   }
 });
 
@@ -542,5 +591,9 @@ window.kiracApi.onUpdateStatus((data) => {
 (async () => {
   initTextures();
   appState = await window.kiracApi.getState();
+  if (appState?.version && $('brandVersion')) {
+    $('brandVersion').textContent = `KıraçBIST Launcher v${appState.version}`;
+  }
   await renderUI();
+  startServerPolling();
 })();
