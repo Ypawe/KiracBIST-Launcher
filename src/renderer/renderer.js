@@ -555,7 +555,13 @@ window.kiracApi.onProgress(({ text, percent }) => {
 
 window.kiracApi.onStatus((status) => {
   const bgVid = $('heroBgVideo');
-  if (status.state === 'running') {
+  if (status.state === 'preparing' || status.state === 'starting') {
+    gameRunning = false;
+    $('playBtn').disabled = true;
+    $('playBtn').classList.remove('running');
+    $('playBtnText').textContent = 'OYUN AÇILIYOR...';
+    $('progressWrap').classList.remove('hidden');
+  } else if (status.state === 'running') {
     gameRunning = true;
     $('playBtn').disabled = false;
     $('playBtn').classList.add('running');
@@ -569,6 +575,9 @@ window.kiracApi.onStatus((status) => {
     $('playBtnText').textContent = 'OYNA';
     $('progressWrap').classList.add('hidden');
     if (bgVid) bgVid.play().catch(() => {});
+    if (status.crashed && status.error) {
+      showToast(status.error, true);
+    }
     refreshServerStatus(false);
   }
 });

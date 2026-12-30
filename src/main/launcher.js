@@ -23,6 +23,14 @@ const BUNDLED_MOD_FILES = [
 ];
 
 let activeGameProcess = null;
+let stopRequestedByUser = false;
+
+function appendLauncherLog(line) {
+  try {
+    const logPath = path.join(app.getPath('userData'), 'launcher.log');
+    fs.appendFileSync(logPath, `[${new Date().toISOString()}] ${line}\n`, 'utf8');
+  } catch {}
+}
 
 function getResourcesBase() {
   return app.isPackaged ? process.resourcesPath : path.join(__dirname, '../../resources');
@@ -474,35 +482,81 @@ async function launchGame(emitProgress, emitLog, emitStatus) {
     '--quickPlayMultiplayer', SERVER_ADDRESS
   ];
 
-  emitProgress('Oyun başlatılıyor...', 100);
+  emitProgress('Minecraft ve Fabric başlatılıyor (15-20 sn sürebilir)...', 95);
   emitLog(`[KıraçBIST] Başlatılıyor: ${account.username} (${account.type}) — Fabric ${FABRIC_LOADER} / ${MC_VERSION}`);
+  appendLauncherLog(`Spawning Java: ${javaBin} (${account.username}, ${account.type})`);
+
+  stopRequestedByUser = false;
+  let windowOpened = false;
+  let lastErrorLine = '';
 
   const proc = spawn(javaBin, [...jvmArgs, ...gameArgs], {
     cwd: gameDir,
     stdio: ['ignore', 'pipe', 'pipe']
   });
   activeGameProcess = proc;
-  emitStatus({ state: 'running', pid: proc.pid });
+  emitStatus({ state: 'starting', pid: proc.pid });
+
+  const markWindowOpened = () => {
+    if (windowOpened || activeGameProcess !== proc) return;
+    windowOpened = true;
+    emitProgress('Oyun açıldı!', 100);
+    emitStatus({ state: 'running', pid: proc.pid });
+  };
+
+  // Fallback in case log line format changes in a future Minecraft patch
+  const bootFallbackTimer = setTimeout(markWindowOpened, 35000);
 
   proc.stdout.on('data', (d) => {
     const text = d.toString('utf8');
     emitLog(text.trimEnd());
+    if (!windowOpened) {
+      if (text.includes('Loaded configuration file for Sodium') || text.includes('Loaded configuration file for Lithium')) {
+        emitProgress('Sodium & Iris grafik motoru yükleniyor...', 97);
+      }
+      if (text.includes('Setting user:')) {
+        emitProgress('Oyun penceresi açılıyor...', 99);
+      }
+      if (text.includes('Backend library: LWJGL') || text.includes('Created: ')) {
+        clearTimeout(bootFallbackTimer);
+        markWindowOpened();
+      }
+    }
     if (text.includes('[KiracBIST-AutoClose] DISCONNECTED')) {
+      stopRequestedByUser = true;
       stopGame(true);
     }
   });
-  proc.stderr.on('data', (d) => emitLog(d.toString('utf8').trimEnd()));
+  proc.stderr.on('data', (d) => {
+    const text = d.toString('utf8').trimEnd();
+    emitLog(text);
+    if (/Exception|Error|FATAL|Could not/i.test(text)) {
+      lastErrorLine = text.split('\n')[0].slice(0, 160);
+      appendLauncherLog(`STDERR: ${lastErrorLine}`);
+    }
+  });
 
-  proc.on('close', (code) => {
+  proc.on('close', (code, signal) => {
+    clearTimeout(bootFallbackTimer);
     activeGameProcess = null;
-    emitLog(`[KıraçBIST] Oyun kapandı (çıkış kodu: ${code}).`);
-    emitStatus({ state: 'idle', exitCode: code });
+    const msg = `[KıraçBIST] Oyun kapandı (çıkış kodu: ${code}, sinyal: ${signal || 'yok'}).`;
+    emitLog(msg);
+    appendLauncherLog(msg);
+    const crashed = !stopRequestedByUser && ((!windowOpened && code !== 0) || (code !== null && code !== 0));
+    emitStatus({
+      state: 'idle',
+      exitCode: code,
+      crashed,
+      error: crashed ? (lastErrorLine || `Oyun beklenmedik şekilde kapandı (kod: ${code ?? signal}).`) : null
+    });
   });
 
   proc.on('error', (err) => {
+    clearTimeout(bootFallbackTimer);
     activeGameProcess = null;
     emitLog(`[KıraçBIST] Başlatma hatası: ${err.message}`);
-    emitStatus({ state: 'idle', error: err.message });
+    appendLauncherLog(`SPAWN ERROR: ${err.message}`);
+    emitStatus({ state: 'idle', crashed: true, error: `Başlatma hatası: ${err.message}` });
   });
 
   return { ok: true, pid: proc.pid };
@@ -511,6 +565,7 @@ async function launchGame(emitProgress, emitLog, emitStatus) {
 function stopGame(forceImmediate = false) {
   const proc = activeGameProcess;
   if (!proc) return false;
+  stopRequestedByUser = true;
   activeGameProcess = null;
 
   try {
