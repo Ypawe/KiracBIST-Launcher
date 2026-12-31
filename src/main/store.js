@@ -1,7 +1,16 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { app } = require('electron');
+
+function getSmartDefaultRamGb() {
+  const totalGb = os.totalmem() / (1024 ** 3);
+  if (totalGb <= 6) return 2;
+  if (totalGb <= 10) return 3;
+  if (totalGb <= 18) return 4;
+  return 6;
+}
 
 function getConfigPath() {
   return path.join(app.getPath('userData'), 'kiracbist-config.json');
@@ -19,7 +28,7 @@ function getDefaultData() {
     activeAccountId: null,
     skins: [],
     settings: {
-      ramGb: 4,
+      ramGb: getSmartDefaultRamGb(),
       javaPath: '',
       gameDir: path.join(app.getPath('userData'), 'minecraft'),
       width: 1280,

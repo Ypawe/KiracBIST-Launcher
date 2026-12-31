@@ -274,6 +274,12 @@ body {
 }
 
 /* Live Server Status Bar — Chiseled 2px pixel frame */
+.status-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .server-status-box {
   display: inline-flex;
   align-items: center;
@@ -288,6 +294,23 @@ body {
 
 .server-status-box:hover {
   background: rgba(26, 22, 30, 0.9);
+}
+
+.ip-copy-btn {
+  padding: 8px 12px;
+  background: rgba(16, 13, 18, 0.84);
+  border: 2px solid var(--border-dark);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06), inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+}
+
+.ip-copy-btn:hover {
+  background: rgba(34, 28, 39, 0.92);
+  color: var(--text);
 }
 
 .status-sq {

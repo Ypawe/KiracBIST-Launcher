@@ -1,4 +1,5 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { spawn, spawnSync, execFileSync, execFile } = require('child_process');
@@ -424,7 +425,9 @@ async function launchGame(emitProgress, emitLog, emitStatus) {
   fs.mkdirSync(nativesDir, { recursive: true });
 
   const classpath = [...libMap.values(), clientJarPath].join(path.delimiter);
-  const ramGb = Math.max(2, Math.min(32, Number(settings.ramGb) || 4));
+  const totalSystemGb = Math.max(2, Math.floor(os.totalmem() / (1024 ** 3)));
+  const maxSafeRamGb = Math.max(2, Math.floor(totalSystemGb * 0.65));
+  const ramGb = Math.max(2, Math.min(maxSafeRamGb, Number(settings.ramGb) || 3));
   const jvmArgs = [
     `-Xms512M`,
     `-Xmx${ramGb}G`,
@@ -502,6 +505,11 @@ async function launchGame(emitProgress, emitLog, emitStatus) {
     windowOpened = true;
     emitProgress('Oyun açıldı!', 100);
     emitStatus({ state: 'running', pid: proc.pid });
+    if (process.platform === 'darwin') {
+      try {
+        spawn('osascript', ['-e', `tell application "System Events" to set frontmost of every process whose unix id is ${proc.pid} to true`], { stdio: 'ignore' });
+      } catch {}
+    }
   };
 
   // Fallback in case log line format changes in a future Minecraft patch

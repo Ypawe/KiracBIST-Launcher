@@ -512,6 +512,16 @@ $('serverStatusBox').addEventListener('click', () => {
   refreshServerStatus(true);
 });
 
+$('copyIpBtn').addEventListener('click', async () => {
+  const ip = 'KiracBIST.exaroton.me:22018';
+  try {
+    await navigator.clipboard.writeText(ip);
+    showToast(`Sunucu IP kopyalandı: ${ip}`);
+  } catch {
+    showToast(`Sunucu IP: ${ip}`);
+  }
+});
+
 function startServerPolling() {
   clearInterval(serverPollTimer);
   refreshServerStatus(true);
